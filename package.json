@@ -1,0 +1,14 @@
+{
+  "name": "fishpond-lease-management",
+  "version": "1.0.0",
+  "description": "Management system for fishpond leases",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.18.2",
+    "mysql2": "^3.9.0"
+  }
+}

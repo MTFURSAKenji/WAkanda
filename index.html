@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fishpond Lease Management System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="main.css">
+    <script>
+        // Access Control: Redirect to login if no active session is found
+        if (!sessionStorage.getItem('isLoggedIn')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse p-3">
+                <h4 class="mb-4 text-center">Fishpond Admin</h4>
+                <div class="sidebar-content">
+                    <div class="sidebar-header">
+                        <h4 class="mb-0">Fishpond Admin</h4>
+                    </div>
+                    <ul class="sidebar-nav" id="sidebarNav">
+                        <li><a class="sidebar-link active" href="#" data-target="dashboard-section"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+                        <li><a class="sidebar-link" href="#" data-target="fishponds-section"><i class="bi bi-water me-2"></i> Fishponds</a></li>
+                        <li><a class="sidebar-link" href="#" data-target="lessees-section"><i class="bi bi-people me-2"></i> Lessees</a></li>
+                        <li><a class="sidebar-link" href="#" data-target="leases-section"><i class="bi bi-file-earmark-text me-2"></i> Leases</a></li>
+                        <li><a class="sidebar-link" href="#" data-target="payments-section"><i class="bi bi-currency-dollar me-2"></i> Payments</a></li>
+                        <li><a class="sidebar-link" href="#" data-target="inspections-section"><i class="bi bi-clipboard-check me-2"></i> Inspections</a></li>
+                    </ul>
+                    <div class="sidebar-footer">
+                        <a class="sidebar-link logout-link" href="login.html" onclick="sessionStorage.removeItem('isLoggedIn')">
+                            <i class="bi bi-box-arrow-right me-2"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+                <div class="dashboard-overlay"></div>
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="content-section dashboard-content">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Management Overview</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newLeaseModal">
+                            <i class="bi bi-plus-lg"></i> Create New Lease
+                        </button>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="overview-grid mb-4">
+                        <div class="card info-card">
+                            <h6 class="card-label">Total Ponds</h6>
+                            <h3 class="card-value">12</h3>
+                        </div>
+                        <div class="card info-card">
+                            <h6 class="card-label">Active Leases</h6>
+                            <h3 class="card-value">8</h3>
+                        </div>
+                        <div class="card info-card">
+                            <h6 class="card-label">Pending Payments</h6>
+                            <h3 class="card-value">3</h3>
+                        </div>
+                        <div class="card info-card">
+                            <h6 class="card-label">Available Acres</h6>
+                            <h3 class="card-value">45.5</h3>
+                        </div>
+                    </div>
+
+                    <!-- Recent Leases Table -->
+                    <div class="table-wrap">
+                        <div class="card-header bg-white py-3">
+                            <h5 class="mb-0">Recent Lease Agreements</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Pond Name</th>
+                                            <th>Lessee</th>
+                                            <th>Term</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentLeasesBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fishponds Section -->
+                <div id="fishponds-section" class="content-section dashboard-content d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Fishpond Management</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newFishpondModal">
+                            <i class="bi bi-plus-lg"></i> Add New Fishpond
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white py-3"> 
+                            <h5 class="mb-0">All Fishponds</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Pond Name</th>
+                                            <th>Location</th>
+                                            <th>Size (Acres)</th>
+                                            <th>Status</th>
+                                            <th>Last Maintenance</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="fishpondTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lessees Section -->
+                <div id="lessees-section" class="content-section dashboard-content d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Lessee Management</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newLesseeModal">
+                            <i class="bi bi-plus-lg"></i> Add New Lessee
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white py-3"> 
+                            <h5 class="mb-0">All Lessees</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Contact Person</th>
+                                            <th>Email</th>
+                                            <th>Phone</th>
+                                            <th>Registration Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lesseeTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Leases Section -->
+                <div id="leases-section" class="content-section dashboard-content d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Lease Agreements</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newLeaseModal">
+                            <i class="bi bi-plus-lg"></i> Create New Lease
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white py-3"> 
+                            <h5 class="mb-0">All Lease Agreements</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Pond Name</th>
+                                            <th>Lessee</th>
+                                            <th>Term</th>
+                                            <th>Amount</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="leaseTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payments Section (Placeholder) -->
+                <div id="payments-section" class="content-section dashboard-content d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Payment Records</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newPaymentModal">
+                            <i class="bi bi-plus-lg"></i> Record New Payment
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white py-3"> 
+                            <h5 class="mb-0">All Payments</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Lease ID</th>
+                                            <th>Pond Name</th>
+                                            <th>Lessee</th>
+                                            <th>Payment Date</th>
+                                            <th>Amount Paid</th>
+                                            <th>Method</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>101</td>
+                                            <td>North Basin 01</td>
+                                            <td>AquaFarm Inc.</td>
+                                            <td>2024-05-01</td>
+                                            <td>$5,000.00</td>
+                                            <td>Bank Transfer</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-secondary">View</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Inspections Section -->
+                <div id="inspections-section" class="content-section dashboard-content d-none">
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">Pond Inspections</h1>
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newInspectionModal">
+                            <i class="bi bi-plus-lg"></i> Schedule New Inspection
+                        </button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header bg-white py-3"> 
+                            <h5 class="mb-0">Recent Inspections</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>Pond Name</th>
+                                            <th>Inspection Date</th>
+                                            <th>Inspector</th>
+                                            <th>Water Quality</th>
+                                            <th>Condition</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="inspectionTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal: New Lease (Matches 'leases' table columns) -->
+    <div class="modal fade" id="newLeaseModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form action="/api/leases" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title">New Lease Agreement</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Fishpond</label>
+                            <select class="form-select pond-selector" name="pond_id" required>
+                                <option value="">Select a pond...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Lessee</label>
+                            <select class="form-select form-group lessee-selector" name="lessee_id" required>
+                                <option value="">Select lessee...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" class="form-control" name="start_date" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">End Date</label>
+                            <input type="date" class="form-control" name="end_date" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Rent Amount</label>
+                            <input type="number" step="0.01" class="form-control" name="rent_amount_per_period" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Frequency</label>
+                            <select class="form-select" name="payment_frequency">
+                                <option value="Monthly">Monthly</option>
+                                <option value="Quarterly">Quarterly</option>
+                                <option value="Annually">Annually</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Lease</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Fishpond (Matches 'fishponds' table columns) -->
+    <div class="modal fade" id="newFishpondModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form action="/api/fishponds" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Fishpond</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Pond Name</label>
+                            <input type="text" class="form-control" name="pond_name" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Size (Acres)</label>
+                            <input type="number" step="0.01" class="form-control" name="size_acres" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Depth (Meters)</label>
+                            <input type="number" step="0.01" class="form-control" name="depth_meters">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Status</label>
+                            <select class="form-select" name="status">
+                                <option value="Available">Available</option>
+                                <option value="Leased">Leased</option> 
+                                <option value="Under Maintenance">Under Maintenance</option>
+                                <option value="Decommissioned">Decommissioned</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Last Maintenance Date</label>
+                            <input type="date" class="form-control" name="last_maintenance_date">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            <textarea class="form-control" name="notes" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Fishpond</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Lessee (Matches 'lessees' table columns) -->
+    <div class="modal fade" id="newLesseeModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form action="/api/lessees" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add New Lessee</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Name</label>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Contact Person</label>
+                            <input type="text" class="form-control" name="contact_person">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" name="phone_number">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-control" name="address" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Lessee</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: New Inspection (Matches 'inspections' table columns) -->
+    <div class="modal fade" id="newInspectionModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <form action="/api/inspections" method="POST">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Schedule New Inspection</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body row g-3">
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Fishpond</label>
+                            <select class="form-select pond-selector" name="pond_id" required>
+                                <option value="">Select a pond...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Inspection Date</label>
+                            <input type="date" class="form-control" name="inspection_date" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Inspector Name</label>
+                            <input type="text" class="form-control" name="inspector_name">
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label class="form-label">Next Inspection Date</label>
+                            <input type="date" class="form-control" name="next_inspection_date">
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="form-label">Water Quality Notes</label>
+                            <textarea class="form-control" name="water_quality_notes" rows="2"></textarea>
+                        </div>
+                        <div class="col-12 form-group">
+                            <label class="form-label">Pond Condition Notes</label>
+                            <textarea class="form-control" name="pond_condition_notes" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Recommendations</label>
+                            <textarea class="form-control" name="recommendations" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Inspection</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarLinks = document.querySelectorAll('#sidebarNav .sidebar-link');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            // Load Initial Dashboard Data
+            loadData('dashboard-section');
+
+            async function loadData(sectionId) {
+                try {
+                    if (sectionId === 'fishponds-section' || sectionId === 'dashboard-section') {
+                        const res = await fetch('/api/fishponds');
+                        const ponds = await res.json();
+                        const body = document.getElementById('fishpondTableBody');
+                        if (body) body.innerHTML = ponds.map(p => `
+                            <tr>
+                                <td>${p.pond_name}</td>
+                                <td>${p.location}</td>
+                                <td>${p.size_acres}</td>
+                                <td><span class="status-pill ${p.status === 'Available' ? 'approved' : 'pending'}">${p.status}</span></td>
+                                <td>${p.last_maintenance_date || 'N/A'}</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Edit</button></td>
+                            </tr>
+                        `).join('');
+                        
+                        // Populate Pond Dropdowns in Modals
+                        document.querySelectorAll('.pond-selector').forEach(select => {
+                            select.innerHTML = '<option value="">Select a pond...</option>' + 
+                                ponds.map(p => `<option value="${p.pond_id}">${p.pond_name}</option>`).join('');
+                        });
+                    }
+
+                    if (sectionId === 'lessees-section') {
+                        const res = await fetch('/api/lessees');
+                        const data = await res.json();
+                        document.getElementById('lesseeTableBody').innerHTML = data.map(l => `
+                            <tr>
+                                <td>${l.name}</td>
+                                <td>${l.contact_person}</td>
+                                <td>${l.email}</td>
+                                <td>${l.phone_number}</td>
+                                <td>${new Date(l.registration_date).toLocaleDateString()}</td>
+                                <td><button class="btn btn-sm btn-outline-secondary">Edit</button></td>
+                            </tr>
+                        `).join('');
+
+                        document.querySelectorAll('.lessee-selector').forEach(select => {
+                            select.innerHTML = '<option value="">Select lessee...</option>' + 
+                                data.map(l => `<option value="${l.lessee_id}">${l.name}</option>`).join('');
+                        });
+                    }
+
+                    if (sectionId === 'leases-section' || sectionId === 'dashboard-section') {
+                        const res = await fetch('/api/leases');
+                        const data = await res.json();
+                        const renderRow = l => `
+                            <tr>
+                                <td>${l.pond_name}</td>
+                                <td>${l.lessee_name}</td>
+                                <td>${new Date(l.start_date).toLocaleDateString()} - ${new Date(l.end_date).toLocaleDateString()}</td>
+                                <td>$${parseFloat(l.rent_amount_per_period).toLocaleString()}</td>
+                                <td><span class="status-pill approved">${l.status}</span></td>
+                                <td><button class="btn btn-sm btn-outline-secondary">View</button></td>
+                            </tr>`;
+                        
+                        if (document.getElementById('leaseTableBody')) 
+                            document.getElementById('leaseTableBody').innerHTML = data.map(renderRow).join('');
+                        
+                        if (sectionId === 'dashboard-section')
+                            document.getElementById('recentLeasesBody').innerHTML = data.slice(0, 5).map(renderRow).join('');
+                    }
+                } catch (err) { console.error('Error loading data:', err); }
+            }
+
+            // Handle Modal Form Submissions
+            document.querySelectorAll('form').forEach(form => {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    const formData = new FormData(this);
+                    const data = Object.fromEntries(formData.entries());
+                    const endpoint = this.getAttribute('action');
+
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data)
+                        });
+                        const result = await res.json();
+                        if (result.success) {
+                            const modalElement = this.closest('.modal');
+                            const modalInstance = bootstrap.Modal.getInstance(modalElement);
+                            modalInstance.hide();
+                            this.reset();
+                            // Refresh current section data
+                            const activeLink = document.querySelector('.sidebar-link.active');
+                            loadData(activeLink.dataset.target);
+                        } else { alert('Error saving data: ' + (result.message || 'Unknown error')); }
+                    } catch (err) { console.error('Submission error:', err); }
+                });
+            });
+
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+
+                    // Remove active class from all links
+                    sidebarLinks.forEach(nav => nav.classList.remove('active'));
+                    // Add active class to clicked link
+                    this.classList.add('active');
+
+                    // Hide all content sections
+                    contentSections.forEach(section => section.classList.add('d-none'));
+
+                    // Show the target section
+                    const targetId = this.dataset.target;
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('d-none');
+                        loadData(targetId);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
